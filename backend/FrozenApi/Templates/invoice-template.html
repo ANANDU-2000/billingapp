@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Tax Invoice</title>
+    <style>
+        /* CRITICAL: Arabic Font Embedding for Print & Production */
+        /* Primary: Noto Naskh Arabic - Best for Arabic PDFs */
+        @font-face {
+            font-family: 'NotoNaskhArabic';
+            src: url('https://fonts.gstatic.com/s/notonaskharabic/v27/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwvc5krK0z9_Mnuw.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+            unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+        }
+        
+        @font-face {
+            font-family: 'NotoNaskhArabic';
+            src: url('https://fonts.gstatic.com/s/notonaskharabic/v27/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwvc5krK0z9_Mnuw.woff2') format('woff2');
+            font-weight: 700;
+            font-style: normal;
+            unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+        }
+        @page { 
+            size: A4 portrait; 
+            margin: 10mm; 
+        }
+        
+        body {
+            font-family: "Arial", "Calibri", "NotoNaskhArabic", "Tahoma", "Arial Unicode MS", sans-serif;
+            font-size: 10px;
+            color: #000;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .invoice-box {
+            width: 100%;
+            max-width: 6.5in;
+            margin: 0 auto;
+            border: 2px solid #000;
+            padding: 8px;
+            box-sizing: border-box;
+            min-height: 100%;
+        }
+        
+        .center { text-align: center; }
+        .right { text-align: right; }
+        .left { text-align: left; }
+        .bold { font-weight: bold; }
+        
+        .arabic { 
+            display: block; 
+            font-family: "NotoNaskhArabic", "Tahoma", "Arial Unicode MS", sans-serif !important; 
+            direction: rtl; 
+            unicode-bidi: embed;
+            font-size: 11px; 
+            margin-top: 2px; 
+            text-align: center;
+            line-height: 1.3;
+        }
+        
+        .header-title {
+            font-weight: bold;
+            font-size: 18pt;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        
+        .header-sub { 
+            text-align: center; 
+            font-size: 9pt; 
+            margin-bottom: 6px; 
+        }
+        
+        .header-info {
+            text-align: center;
+            font-size: 9pt;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        
+        .tax-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14pt;
+            border-top: 2px solid #000;
+            border-bottom: 2px solid #000;
+            padding: 4px 0;
+            margin: 6px 0;
+        }
+        
+        .trn-date-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9pt;
+            margin-bottom: 6px;
+        }
+        
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9pt;
+            margin-bottom: 6px;
+        }
+        
+        .meta-table td {
+            padding: 3px;
+            border: none;
+            width: 33.33%;
+        }
+        
+        .item-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10pt;
+            margin-top: 3px;
+        }
+        
+        .item-table th, .item-table td {
+            border: 2px solid #000;
+            padding: 6px 4px;
+            height: auto;
+            line-height: 1.5;
+            vertical-align: middle;
+        }
+        
+        .item-table th {
+            font-weight: bold;
+            text-align: center;
+            font-size: 11pt;
+            background-color: #f5f5f5;
+        }
+        
+        .item-table th .arabic {
+            text-align: center;
+            font-size: 10px;
+            line-height: 1.3;
+        }
+        
+        .item-table td {
+            font-size: 10pt;
+        }
+        
+        /* Totals rows - equal height, centered text */
+        .totals-row {
+            height: 24px;
+            vertical-align: middle;
+            font-size: 13pt;
+            font-weight: bold;
+        }
+        
+        .totals-row .arabic {
+            font-size: 11px;
+            line-height: 1.3;
+            margin-top: 2px;
+        }
+        
+        .totals {
+            font-weight: 700;
+            font-size: 13px;
+        }
+        
+        .total-amount-box {
+            border: 2px solid #000 !important;
+            background-color: #f0f0f0;
+        }
+        
+        .leader-dots {
+            display: inline;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Separator line below totals */
+        .totals-separator {
+            border-top: 1px solid #000;
+            margin: 3px 0;
+        }
+        
+        .footer-section {
+            font-size: 11pt;
+            margin-top: 10px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        .footer-section .arabic {
+            font-size: 10px;
+            margin-top: 3px;
+            text-align: right;
+        }
+        
+        .sign {
+            width: 100%;
+            font-size: 11pt;
+            margin-top: 12px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .sign td {
+            border: none;
+            padding-top: 8px;
+            width: 50%;
+            vertical-align: top;
+        }
+        
+        .sign-left {
+            text-align: left;
+        }
+        
+        .sign-right {
+            text-align: right;
+        }
+        
+        .dot-line {
+            border-top: 1px dotted #000;
+            width: 100%;
+            margin-top: 4px;
+            height: 1px;
+        }
+        
+        /* Column widths to match RAFCO original exactly */
+        .w-sl { width: 5%; }
+        .w-desc { width: 40%; }
+        .w-unit { width: 8%; }
+        .w-qty { width: 7%; }
+        .w-up { width: 12%; }
+        .w-total { width: 10%; }
+        .w-vat { width: 9%; }
+        .w-amt { width: 9%; }
+        
+        @media print {
+            * {
+                font-family: "Arial", "NotoNaskhArabic", "Tahoma", "Arial Unicode MS", sans-serif !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            .invoice-box {
+                border: 2px solid #000;
+                max-width: 100%;
+            }
+            /* Force Arabic font on print - CRITICAL for production */
+            .arabic {
+                font-family: "NotoNaskhArabic", "Tahoma", "Arial Unicode MS", sans-serif !important;
+                direction: rtl !important;
+                unicode-bidi: embed !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-box">
+        <!-- HEADER - Company Name Block (Centered, Bold, Larger Font) -->
+        <div class="header" style="text-align:center; margin-bottom:6px;">
+            <div class="company" style="font-size:18pt; font-weight:bold; text-align:center; text-transform:uppercase; line-height:1.4; letter-spacing:2px; font-family:'Arial','Tahoma',sans-serif;">
+                STARPLUS FOODSTUFF TRADING
+            </div>
+            <div class="arabic" style="font-size:16pt; font-weight:bold; text-align:center; line-height:1.3; margin-top:4px; direction:rtl; unicode-bidi:embed; font-family:'NotoNaskhArabic','Tahoma','Arial Unicode MS',sans-serif;">
+                ستار بلس لتجارة المواد الغذائية
+            </div>
+        </div>
+        
+        <!-- Address Line - Centered, Bold -->
+        <div style="text-align:center; font-size:11pt; font-weight:bold; line-height:1.5; margin-top:6px; font-family:'Arial','Tahoma',sans-serif;">
+            Mob : +971 555298878, Mussafah 44, Industrial Area – ABU DHABI
+        </div>
+        
+        <!-- TRN Line - Right-aligned, Bold -->
+        <div style="text-align:right; font-size:11pt; font-weight:bold; margin-top:6px; margin-bottom:6px; font-family:'Arial','Tahoma',sans-serif;">
+            TRN : No : 100366253100003
+        </div>
+        
+        <!-- TAX INVOICE Title - Centered with Black Border Lines Above & Below -->
+        <div style="text-align:center; font-size:13pt; font-weight:bold; margin-top:6px; padding:3px 0; border-top:1px solid #000; border-bottom:1px solid #000; margin-bottom:6px;">
+            TAX INVOICE
+        </div>
+        
+        <!-- Customer & Invoice Info - 2 Rows Layout with Arabic labels -->
+        <table class="no-border" style="width:100%; margin-top:6px; margin-bottom:6px; font-size:10pt; border-collapse:collapse;">
+            <tr>
+                <td class="left" style="width:50%; padding:4px 2px; font-size:10pt;">
+                    <strong>Customer Name:</strong> {{customer_name}}
+                    <div class="arabic" style="font-size:9px; text-align:left; direction:rtl; margin-top:2px;">اسم العميل</div>
+                </td>
+                <td class="right" style="width:50%; padding:4px 2px; font-size:10pt;">
+                    <strong>Invoice No:</strong> {{invoice_no}}
+                    <div class="arabic" style="font-size:9px; text-align:right; direction:rtl; margin-top:2px;">رقم الفاتورة</div>
+                </td>
+            </tr>
+            <tr>
+                <td class="left" style="width:50%; padding:4px 2px; font-size:10pt;">
+                    <strong>Customer TRN:</strong> {{customer_trn}}
+                    <div class="arabic" style="font-size:9px; text-align:left; direction:rtl; margin-top:2px;">رقم التعريف الضريبي</div>
+                </td>
+                <td class="right" style="width:50%; padding:4px 2px; font-size:10pt;">
+                    <strong>Date:</strong> {{date}}
+                    <div class="arabic" style="font-size:9px; text-align:right; direction:rtl; margin-top:2px;">التاريخ</div>
+                </td>
+            </tr>
+        </table>
+        
+        <!-- ITEM TABLE -->
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th class="w-sl center">SL.No<br><span class="arabic">رقم</span></th>
+                    <th class="w-desc left">Description<br><span class="arabic">التفاصيل</span></th>
+                    <th class="w-unit center">Unit<br><span class="arabic">الوحدة</span></th>
+                    <th class="w-qty center">Qty<br><span class="arabic">الكمية</span></th>
+                    <th class="w-up right">Unit Price<br><span class="arabic">سعر الوحدة</span></th>
+                    <th class="w-total right">Total<br><span class="arabic">الإجمالي</span></th>
+                    <th class="w-vat right">Vat: 5%<br><span class="arabic">الضريبة</span></th>
+                    <th class="w-amt right">Amount<br><span class="arabic">المبلغ</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{items}}
+                
+                <!-- Totals inside table - equal height rows with centered text -->
+                <!-- Row 1: INV. Amount (Subtotal before VAT) -->
+                <tr class="totals-row" style="background-color:#f9f9f9;">
+                    <td colspan="5" class="left bold" style="vertical-align: middle; padding:6px 4px; font-size:13pt;">
+                        <strong>INV. Amount</strong>&nbsp;&nbsp;&nbsp;&nbsp;<span class="arabic" style="display:inline; direction:rtl; font-size:11px;">إجمالي الفاتورة</span>
+                    </td>
+                    <td class="right bold totals" style="vertical-align: middle; padding:6px 4px;">{{subtotal}}</td>
+                    <td class="right" style="vertical-align: middle; padding:6px 4px;"></td>
+                    <td class="right" style="vertical-align: middle; padding:6px 4px;"></td>
+                </tr>
+                <!-- Row 2: VAT 5% Amount -->
+                <tr class="totals-row" style="background-color:#f9f9f9;">
+                    <td colspan="5" class="left bold" style="vertical-align: middle; padding:6px 4px; font-size:13pt;">
+                        <strong>VAT 5%</strong>&nbsp;&nbsp;&nbsp;&nbsp;<span class="arabic" style="display:inline; direction:rtl; font-size:11px;">ضريبة القيمة المضافة</span>
+                    </td>
+                    <td class="right" style="vertical-align: middle; padding:6px 4px;"></td>
+                    <td class="right bold totals" style="vertical-align: middle; padding:6px 4px;">{{vat_amount}}</td>
+                    <td class="right" style="vertical-align: middle; padding:6px 4px;"></td>
+                </tr>
+                <!-- Row 3: Total Amount with dotted underline directly under words -->
+                <tr class="totals-row" style="background-color:#e8e8e8;">
+                    <td colspan="6" class="left bold" style="vertical-align: middle; padding:6px 4px; font-size:13pt;">
+                        <strong>Total Amount</strong>&nbsp;&nbsp;<span class="arabic" style="display:inline; direction:rtl; font-size:11px;">المجموع</span><br>
+                        <span style="border-bottom:2px dotted #000; display:inline-block; padding-bottom:1px; margin-top:2px; font-size:11pt; font-weight:normal;">{{amount_in_words}}</span>
+                    </td>
+                    <td class="right" style="vertical-align: middle; padding:6px 4px;"></td>
+                    <td class="right bold total-amount-box totals" style="vertical-align: middle; padding:6px 4px; font-size:14pt;">{{grand_total}}</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- Separator line below totals -->
+        <div class="totals-separator"></div>
+        
+        <!-- FOOTER - Left-aligned with proper spacing -->
+        <div class="footer-section">
+            <div class="bold" style="font-size:12pt;">Received the above goods in good order</div>
+            <span class="arabic" style="font-size:11px; display:block;">تم استلام البضاعة المذكورة أعلاه بحالة جيدة</span>
+        </div>
+        
+        <!-- Signature Section with dotted lines under each label -->
+        <table class="sign">
+            <tr>
+                <td class="sign-left" style="width:50%; vertical-align:top;">
+                    <div style="margin-bottom:20px;">
+                        <strong>Receiver's Name</strong>
+                        <div class="dot-line"></div>
+                    </div>
+                    <div style="margin-bottom:20px;">
+                        <strong>Receiver's Sign</strong>
+                        <div class="dot-line"></div>
+                    </div>
+                </td>
+                <td class="sign-right" style="width:50%; text-align:right; vertical-align:top;">
+                    <div style="margin-bottom:20px;">
+                        <strong style="font-size:12pt; font-weight:bold;">For {{company_name_en}}</strong>
+                        <div style="border-top:1px dotted #000; width:100%; margin-top:4px; height:1px;"></div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        
+        <!-- Footer - Date, Invoice No, Customer TRN aligned -->
+        <div style="margin-top:15px; font-size:9pt; border-top:1px solid #000; padding-top:6px;">
+            <table style="width:100%; border-collapse:collapse;">
+                <tr>
+                    <td style="width:33%; text-align:left;"><strong>Date:</strong> {{date}}</td>
+                    <td style="width:34%; text-align:center;"><strong>Invoice No:</strong> {{invoice_no}}</td>
+                    <td style="width:33%; text-align:right;"><strong>Customer TRN:</strong> {{customer_trn}}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
